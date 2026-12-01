@@ -29,9 +29,11 @@ def build_pitch() -> str:
 
 
 def validate(pitch: str) -> None:
-    """The gate: 1-200 characters, not only whitespace."""
+    """The gate: 1-200 characters, one line, not only whitespace."""
     if not pitch.strip():
         raise ValueError("pitch is empty")
+    if "\n" in pitch or "\r" in pitch:
+        raise ValueError("pitch must be a single line")
     if len(pitch) > MAX_CHARS:
         raise ValueError(
             "pitch is %d characters, over the %d limit" % (len(pitch), MAX_CHARS)
@@ -44,6 +46,10 @@ def main() -> None:
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
         handle.write(pitch)
+    with open(OUTPUT_PATH, "r", encoding="utf-8") as handle:
+        written = handle.read()
+    if written != pitch:
+        raise ValueError("round-trip check failed: entry.txt differs from pitch")
     print(pitch)
     print("(%d characters)" % len(pitch))
 
